@@ -1,1 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b91c1c">
+<title>Rua do Sabor – Lanchonetes de Paulo Afonso</title>
+<style>
+:root{--r:#b91c1c;--y:#facc15;--bg:#fff8ee;--tx:#2b1a14;--card:#fff;--mut:#7a6a60;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Segoe UI,Roboto,sans-serif}
+body{background:var(--bg);color:var(--tx);padding-bottom:78px}
+header{background:var(--r);color:#fff;padding:14px 16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{font-size:19px}header small{opacity:.9}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;margin-top:6px}
+.on{background:#16a34a}.off{background:#475569}
+main{padding:14px;max-width:760px;margin:auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 2px 8px #0001}
+.shop{cursor:pointer;text-align:center}
+.logo{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:22px;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+.shop b{display:block;font-size:14px}.shop span{font-size:12px;color:var(--mut)}
+button,.btn{background:var(--r);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt,.btn.alt{background:#fff;color:var(--r);border:2px solid var(--r)}
+button.g,.btn.g{background:#16a34a}button.s,.btn.s{padding:6px 10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+.wrap{flex-wrap:wrap}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;margin:4px 0}
+h2{margin:6px 0 10px;font-size:18px}h3{margin:10px 0 6px;font-size:15px}
+.item p{font-size:12px;color:var(--mut)}
+.price{color:var(--r);font-weight:800}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:4px 12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #eee;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 4px;font-size:12px}
+nav button.a{color:var(--r);border-top:3px solid var(--r)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:99px;z-index:9;font-size:14px}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:10;padding:20px}
+.modal .card{max-width:380px;text-align:center}
+.cup{background:var(--y);padding:8px;border-radius:8px;font-weight:800;font-size:20px;letter-spacing:2px;margin:10px 0}
+.mut{color:var(--mut);font-size:13px}
+.tag{background:#fee2e2;color:var(--r);border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍔 <span id="hn"></span></h1>
+  <small>Lanchonetes de Paulo Afonso – BA</small><br>
+  <span id="st" class="badge"></span>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+const CFG0={nome:"Rua do Sabor",whats:"5575999999999",endereco:"Paulo Afonso - BA",lat:"",lng:"",abre:18,fecha:24,taxa:5,pin:"1234"};
+const mk=(id,nome,cat,cor,whats,insta,itens)=>({id,nome,cat,cor,whats,insta,logo:"",itens:itens.map((x,i)=>({id:id+"-"+i,n:x[0],p:x[1],d:x[2]||""}))});
+const SHOPS0=[
+mk("casa","Casa da Sopa","Sopas e caldos","#7c2d12","","",[["Caldo de feijão",14,"Com torresmo"],["Sopa de legumes",12],["Caldo verde",14]]),
+mk("kb","KB Feito com Amor","Trailer Lindinalva Cabral","#111111","5575992092314","feitocomamor.pa",[["Lanche da casa",18,"Pão, carne, queijo, salada"],["Hot dog especial",14],["Refrigerante lata",6]]),
+mk("oxente","Oxente Lanches","Lanches","#d97706","5575988607924","oxentelanches",[["X-Burguer",16],["X-Tudo",22],["Suco natural",8]]),
+mk("lf","LF Hot Dog","Hot dog","#dc2626","","",[["Hot dog simples",10],["Hot dog duplo",15],["Hot dog completo",18]]),
+mk("alemao","Passaporte do Alemão","Hot dog • Delivery","#1e3a8a","","",[["Alemão tradicional",13],["Alemão especial",18],["Alemão de frango",16]]),
+mk("tapioca","Tapiocas da Kelly","Tapiocas recheadas","#9f1239","","",[["Tapioca de queijo",10],["Tapioca de carne de sol",16],["Tapioca de frango",13]]),
+mk("pastel","Pastéis da Kelly","Pastéis","#b91c1c","","",[["Pastel de carne",9],["Pastel de queijo",9],["Pastel de pizza",10]]),
+mk("laricao","Laricão Hamburgueria","Hambúrguer","#f59e0b","","",[["Laricão clássico",24],["Laricão bacon",28],["Batata frita",15]]),
+mk("luh","Lanchonete da Luh","Salgados, caldos e sanduíches","#be185d","","",[["Coxinha",6],["Risole",6],["Cachorro quente na marmita",16],["Caldo da Luh",15]]),
+mk("acai","Açaí Mais Expresso","Açaí","#7e22ce","","",[["Açaí 300ml",12],["Açaí 500ml",17],["Açaí 700ml",22]])];
+const CUP0=[{code:"BEMVINDO",tipo:"%",valor:10,min:0,soCliente:false},{code:"VOLTEI10",tipo:"%",valor:10,min:0,soCliente:true}];
+
+const K="rua_sabor_v1";
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=Object.assign({cfg:CFG0,shops:SHOPS0,coupons:CUP0,orders:[],cart:{},cli:{tipo:"entrega"},cupom:""},S||{});
+S.cfg=Object.assign({},CFG0,S.cfg);
+const SB_URL="",SB_KEY=""; /* cole aqui a URL e a anon key do Supabase */
+const sb=async(p,o={})=>{if(!SB_URL)return null;try{const r=await fetch(SB_URL+"/rest/v1/"+p,{...o,headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",...(o.headers||{})}});return r.ok?await r.json().catch(()=>({})):null}catch(e){return null}};
+let _t;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}empurrar()};
+function empurrar(){clearTimeout(_t);_t=setTimeout(()=>{if(!admOk||!window._pin)return;const c={...S.cfg};delete c.pin;sb("rpc/salvar_estado",{method:"POST",body:JSON.stringify({p_pin:window._pin,p_dados:{cfg:c,shops:S.shops,coupons:S.coupons}})})},800)}
+async function puxar(){const r=await sb("app_state?id=eq.1&select=dados");if(r&&r[0]&&r[0].dados&&r[0].dados.shops){const d=r[0].dados;S.cfg=Object.assign({},CFG0,d.cfg,{pin:S.cfg.pin});S.shops=d.shops;S.coupons=d.coupons||[];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}render()}}
+async function entrar(){const p=$("#pin").value;let ok;if(SB_URL){ok=(await sb("rpc/checar_pin",{method:"POST",body:JSON.stringify({p_pin:p})}))===true}else ok=p===S.cfg.pin;if(!ok)return toast("PIN errado");window._pin=p;admOk=true;if(SB_URL){const o=await sb("rpc/listar_pedidos",{method:"POST",body:JSON.stringify({p_pin:p})});if(Array.isArray(o))S.orders_remote=o.map(x=>({data:new Date(x.criado).toLocaleString("pt-BR"),loja:x.loja,cliente:x.cliente,tel:x.tel,total:x.total}))}render()}
+let view="home",shopId=null,admOk=false,admTab="itens";
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
+const shopOf=id=>S.shops.find(s=>s.id===id);
+const findItem=iid=>{for(const s of S.shops){const it=s.itens.find(i=>i.id===iid);if(it)return{s,it}}};
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+const cartCount=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
+
+function top(){
+  $("#hn").textContent=S.cfg.nome;
+  const h=new Date().getHours(),open=h>=S.cfg.abre&&h<S.cfg.fecha;
+  const b=$("#st");b.className="badge "+(open?"on":"off");
+  b.textContent=open?"● Aberto agora – todos os dias à noite":"● Fechado agora – abrimos todos os dias às "+S.cfg.abre+"h";
+  const T=[["home","🏠","Lojas"],["cart","🛒","Carrinho"+(cartCount()?" ("+cartCount()+")":"")],["map","📍","Onde estamos"],["admin","⚙️","Admin"]];
+  $("#nav").innerHTML=T.map(t=>`<button class="${view===t[0]||(view==="shop"&&t[0]==="home")?"a":""}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join("");
+}
+function go(v,id){view=v;shopId=id||null;render();scrollTo(0,0)}
+
+function logo(s){return `<div class="logo" style="background:${s.cor}">${s.logo?`<img src="${esc(s.logo)}" alt="">`:esc(s.nome.split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase())}</div>`}
+function home(){
+  const volta=S.orders.length?`<div class="card" style="margin-bottom:12px"><b>Bom te ver de volta! 👋</b><div class="row"><span class="mut">Use o cupom <b>VOLTEI10</b> no carrinho.</span><button class="s" onclick="convidar()">Convidar amigos</button></div></div>`:"";
+  return volta+`<h2>Escolha a lanchonete</h2><div class="grid">`+S.shops.map(s=>`<div class="card shop" onclick="go('shop','${s.id}')">${logo(s)}<b>${esc(s.nome)}</b><span>${esc(s.cat)}</span></div>`).join("")+`</div>`;
+}
+function shopView(){
+  const s=shopOf(shopId);if(!s)return"";
+  const zap=s.whats||S.cfg.whats;
+  return `<button class="alt s" onclick="go('home')">← Voltar</button>
+  <div class="card" style="margin:10px 0;text-align:center">${logo(s)}<h2>${esc(s.nome)}</h2><span class="mut">${esc(s.cat)}</span>
+  <div class="row wrap" style="justify-content:center">
+  <a class="btn g s" href="https://wa.me/${zap}" target="_blank">WhatsApp</a>
+  ${s.insta?`<a class="btn alt s" href="https://instagram.com/${esc(s.insta)}" target="_blank">@${esc(s.insta)}</a>`:""}</div></div>
+  <h3>Cardápio</h3>`+(s.itens.length?s.itens.map(i=>{const q=S.cart[i.id]||0;return `<div class="card item row" style="margin:8px 0"><div><b>${esc(i.n)}</b><p>${esc(i.d)}</p><span class="price">${R(i.p)}</span></div>
+  <div class="qty">${q?`<button class="s" onclick="chg('${i.id}',-1)">−</button><b>${q}</b>`:""}<button class="s" onclick="chg('${i.id}',1)">${q?"+":"Adicionar"}</button></div></div>`}).join(""):`<p class="mut">Cardápio em breve.</p>`);
+}
+function chg(id,d){const q=(S.cart[id]||0)+d;if(q<=0)delete S.cart[id];else S.cart[id]=q;save();render()}
+
+function groups(){
+  const g={};
+  for(const [iid,q] of Object.entries(S.cart)){const f=findItem(iid);if(!f)continue;(g[f.s.id]??={s:f.s,l:[],sub:0});g[f.s.id].l.push({...f.it,q});g[f.s.id].sub+=f.it.p*q}
+  return Object.values(g);
+}
+function cupomInfo(sub){
+  const c=S.coupons.find(x=>x.code===(S.cupom||"").toUpperCase());
+  if(!c)return{ok:false,d:0};
+  if(c.soCliente&&!S.orders.length)return{ok:false,d:0,msg:"Esse cupom é para quem já comprou aqui."};
+  if(sub<c.min)return{ok:false,d:0,msg:"Pedido mínimo de "+R(c.min)};
+  const d=c.tipo==="%"?sub*c.valor/100:Math.min(c.valor,sub);
+  return{ok:true,d,c};
+}
+function cartView(){
+  const G=groups();
+  if(!G.length)return `<div class="card" style="text-align:center"><h2>Carrinho vazio</h2><p class="mut">Escolha uma lanchonete e adicione seus lanches.</p><br><button onclick="go('home')">Ver lanchonetes</button></div>`;
+  const cl=S.cli,sub=G.reduce((a,g)=>a+g.sub,0),ci=cupomInfo(sub);
+  let h=`<h2>Seu pedido</h2>`;
+  G.forEach(g=>{h+=`<div class="card" style="margin:8px 0"><b>${esc(g.s.nome)}</b>`+g.l.map(i=>`<div class="row"><span>${i.q}x ${esc(i.n)}</span><div class="qty"><button class="s" onclick="chg('${i.id}',-1)">−</button><button class="s" onclick="chg('${i.id}',1)">+</button></div></div>`).join("")+`<div class="row"><span class="mut">Subtotal</span><b>${R(g.sub)}</b></div></div>`});
+  h+=`<div class="card"><h3>🎟️ Cupom de desconto</h3><div class="row"><input id="cp" placeholder="Digite o cupom" value="${esc(S.cupom)}" style="margin:0"><button onclick="S.cupom=$('#cp').value.trim().toUpperCase();save();render()">Aplicar</button></div>
+  ${S.cupom?(ci.ok?`<p style="color:#16a34a;font-weight:700">Desconto: −${R(ci.d)}</p>`:`<p class="mut">${esc(ci.msg||"Cupom inválido")}</p>`):""}</div>
+  <div class="card" style="margin-top:10px"><h3>Como quer receber?</h3>
+  <div class="row"><button class="${cl.tipo==="entrega"?"":"alt"}" onclick="S.cli.tipo='entrega';save();render()">🛵 Entrega</button><button class="${cl.tipo==="retirada"?"":"alt"}" onclick="S.cli.tipo='retirada';save();render()">🏪 Retirar</button></div>
+  <input id="nm" placeholder="Seu nome" value="${esc(cl.nome)}" oninput="S.cli.nome=this.value;save()">
+  <input id="tl" placeholder="Seu WhatsApp" inputmode="tel" value="${esc(cl.tel)}" oninput="S.cli.tel=this.value;save()">`+
+  (cl.tipo==="entrega"?`<select onchange="S.cli.local=this.value;save();render()"><option value="casa" ${cl.local!=="apto"?"selected":""}>🏠 Casa</option><option value="apto" ${cl.local==="apto"?"selected":""}>🏢 Apartamento</option></select>
+  <input placeholder="Rua, número, bairro" value="${esc(cl.end)}" oninput="S.cli.end=this.value;save()">
+  ${cl.local==="apto"?`<input placeholder="Bloco / Apto / Andar" value="${esc(cl.apto)}" oninput="S.cli.apto=this.value;save()">`:""}
+  <input placeholder="Ponto de referência" value="${esc(cl.ref)}" oninput="S.cli.ref=this.value;save()">
+  <button class="alt" style="width:100%" onclick="gps()">📍 Usar minha localização (Maps/Waze)</button>
+  ${cl.lat?`<p class="mut">Localização salva ✓</p>`:""}`:`<p class="mut">Retire na lanchonete: ${esc(S.cfg.endereco)}</p>`)+`</div>
+  <h3 style="margin-top:14px">Enviar pedidos</h3><p class="mut">Cada lanchonete recebe o seu pedido pelo WhatsApp.</p>`;
+  G.forEach(g=>{
+    const share=ci.ok?ci.d*g.sub/sub:0,taxa=cl.tipo==="entrega"?Number(S.cfg.taxa):0,tot=g.sub-share+taxa;
+    h+=`<div class="card" style="margin:8px 0"><div class="row"><b>${esc(g.s.nome)}</b><span class="price">${R(tot)}</span></div>
+    <span class="mut">Entrega ${R(taxa)}${share?" • desconto −"+R(share):""}</span><br><br>
+    <button class="g" style="width:100%" onclick="enviar('${g.s.id}')">Enviar para ${esc(g.s.nome)}</button></div>`});
+  return h;
+}
+function gps(){
+  if(!navigator.geolocation)return toast("Sem GPS neste aparelho");
+  navigator.geolocation.getCurrentPosition(p=>{S.cli.lat=p.coords.latitude.toFixed(6);S.cli.lng=p.coords.longitude.toFixed(6);save();render();toast("Localização salva!")},()=>toast("Permita a localização no navegador"),{enableHighAccuracy:true,timeout:10000});
+}
+function enviar(id){
+  const cl=S.cli;
+  if(!cl.nome||!cl.tel)return toast("Preencha nome e WhatsApp");
+  if(cl.tipo==="entrega"&&!cl.end&&!cl.lat)return toast("Informe o endereço ou use a localização");
+  const G=groups(),g=G.find(x=>x.s.id===id),sub=G.reduce((a,x)=>a+x.sub,0),ci=cupomInfo(sub);
+  const share=ci.ok?ci.d*g.sub/sub:0,taxa=cl.tipo==="entrega"?Number(S.cfg.taxa):0,tot=g.sub-share+taxa;
+  let m=`*Novo pedido – ${g.s.nome}*\n\n`+g.l.map(i=>`${i.q}x ${i.n} – ${R(i.p*i.q)}`).join("\n")+`\n\nSubtotal: ${R(g.sub)}`;
+  if(share)m+=`\nCupom ${S.cupom}: −${R(share)}`;
+  if(taxa)m+=`\nEntrega: ${R(taxa)}`;
+  m+=`\n*Total: ${R(tot)}*\n\nCliente: ${cl.nome}\nWhatsApp: ${cl.tel}\n`;
+  if(cl.tipo==="entrega"){
+    m+=`Entrega ${cl.local==="apto"?"(apartamento)":"(casa)"}: ${cl.end||""}`;
+    if(cl.apto)m+=` – ${cl.apto}`;if(cl.ref)m+=`\nRef.: ${cl.ref}`;
+    if(cl.lat)m+=`\nGoogle Maps: https://www.google.com/maps?q=${cl.lat},${cl.lng}\nWaze: https://waze.com/ul?ll=${cl.lat},${cl.lng}&navigate=yes`;
+  }else m+="Retirada no local";
+  S.orders.unshift({data:new Date().toLocaleString("pt-BR"),loja:g.s.nome,cliente:cl.nome,tel:cl.tel,total:tot,txt:m});
+  sb("pedidos",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({loja:g.s.nome,cliente:cl.nome,tel:cl.tel,total:tot,txt:m})});
+  g.l.forEach(i=>delete S.cart[i.id]);
+  save();
+  window.open("https://wa.me/"+(g.s.whats||S.cfg.whats)+"?text="+encodeURIComponent(m),"_blank");
+  agradecer();render();
+}
+function agradecer(){
+  const d=document.createElement("div");d.className="modal";
+  d.innerHTML=`<div class="card"><h2>Obrigado, ${esc(S.cli.nome)}! 🎉</h2><p>Seu pedido foi enviado. Na próxima compra use o cupom:</p><div class="cup">VOLTEI10</div><p class="mut">Volte sempre e convide quem você ama!</p><br>
+  <button style="width:100%;margin-bottom:8px" onclick="convidar()">📲 Convidar amigos</button><button class="alt" style="width:100%" onclick="this.closest('.modal').remove()">Fechar</button></div>`;
+  document.body.appendChild(d);
+}
+function convidar(){
+  const t=`Peça nas melhores lanchonetes de Paulo Afonso pelo ${S.cfg.nome}! Use o cupom BEMVINDO e ganhe 10% de desconto 🍔`;
+  if(navigator.share)navigator.share({title:S.cfg.nome,text:t,url:location.href.split("#")[0]}).catch(()=>{});
+  else window.open("https://wa.me/?text="+encodeURIComponent(t+" "+location.href),"_blank");
+}
+
+function mapView(){
+  const c=S.cfg,q=c.lat?`${c.lat},${c.lng}`:encodeURIComponent(c.endereco);
+  return `<h2>📍 Onde estamos</h2><div class="card"><p><b>${esc(c.nome)}</b></p><p class="mut">${esc(c.endereco)}</p>
+  <p style="margin:8px 0">🕕 Todos os dias, a partir das ${c.abre}h (à noite)</p>
+  <div class="row wrap"><a class="btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${q}">Google Maps</a>
+  <a class="btn alt" target="_blank" href="https://waze.com/ul?${c.lat?`ll=${q}&navigate=yes`:`q=${q}&navigate=yes`}">Waze</a>
+  <a class="btn g" target="_blank" href="https://wa.me/${c.whats}">WhatsApp</a></div></div>
+  <h3>Falar direto com cada lanchonete</h3>`+S.shops.map(s=>`<div class="card row" style="margin:6px 0"><b>${esc(s.nome)}</b><a class="btn g s" target="_blank" href="https://wa.me/${s.whats||c.whats}">WhatsApp</a></div>`).join("");
+}
+
+function admin(){
+  if(!admOk)return `<h2>⚙️ Área do dono</h2><div class="card"><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button style="width:100%" onclick="entrar()">Entrar</button></div>`;
+  const T=[["itens","Cardápio"],["cup","Cupons"],["ped","Pedidos"],["cfg","Config"]];
+  let h=`<div class="row wrap">`+T.map(t=>`<button class="s ${admTab===t[0]?"":"alt"}" onclick="admTab='${t[0]}';render()">${t[1]}</button>`).join("")+`<button class="s alt" onclick="admOk=false;render()">Sair</button></div>`;
+  if(admTab==="itens"){
+    const sid=window._as||S.shops[0].id,s=shopOf(sid);
+    h+=`<select onchange="window._as=this.value;render()">`+S.shops.map(x=>`<option value="${x.id}" ${x.id===sid?"selected":""}>${esc(x.nome)}</option>`).join("")+`</select>
+    <div class="card"><h3>Dados da lanchonete</h3>
+    <input placeholder="WhatsApp (5575...)" value="${esc(s.whats)}" onchange="shopOf('${sid}').whats=this.value.replace(/\\D/g,'');save()">
+    <input placeholder="Instagram (sem @)" value="${esc(s.insta)}" onchange="shopOf('${sid}').insta=this.value.replace('@','');save()">
+    <input placeholder="Link da logo (opcional)" value="${esc(s.logo)}" onchange="shopOf('${sid}').logo=this.value;save()"></div>
+    <div class="card" style="margin-top:8px"><h3>Novo item</h3><input id="in" placeholder="Nome"><input id="ip" placeholder="Preço" inputmode="decimal"><input id="id" placeholder="Descrição">
+    <button style="width:100%" onclick="addItem('${sid}')">Adicionar</button></div>`;
+    s.itens.forEach(i=>{h+=`<div class="card row" style="margin:6px 0"><span>${esc(i.n)} – ${R(i.p)}</span><button class="s alt" onclick="delItem('${sid}','${i.id}')">Excluir</button></div>`});
+  }
+  if(admTab==="cup"){
+    h+=`<div class="card"><h3>Criar cupom</h3><input id="cc" placeholder="CÓDIGO (ex: NATAL15)"><select id="ct"><option value="%">% de desconto</option><option value="R$">R$ de desconto</option></select>
+    <input id="cv" placeholder="Valor" inputmode="decimal"><input id="cm" placeholder="Pedido mínimo (opcional)" inputmode="decimal">
+    <button style="width:100%" onclick="addCup()">Criar cupom</button></div>`;
+    S.coupons.forEach((c,i)=>{h+=`<div class="card row" style="margin:6px 0"><span><b>${esc(c.code)}</b> – ${c.valor}${c.tipo}${c.min?" (mín. "+R(c.min)+")":""}${c.soCliente?` <span class="tag">só quem já comprou</span>`:""}</span><button class="s alt" onclick="S.coupons.splice(${i},1);save();render()">X</button></div>`});
+  }
+  if(admTab==="ped"){
+    const L=S.orders_remote||S.orders;h+=`<h3>${L.length} pedido(s)${S.orders_remote?"":" neste aparelho"}</h3>`+L.map(o=>`<div class="card" style="margin:6px 0"><b>${esc(o.loja)}</b> – ${R(o.total)}<br><span class="mut">${esc(o.data)} • ${esc(o.cliente)} • ${esc(o.tel)}</span></div>`).join("");
+  }
+  if(admTab==="cfg"){
+    const c=S.cfg,f=(k,l)=>`<label class="mut">${l}</label><input value="${esc(c[k])}" onchange="S.cfg.${k}=this.value;save();top()">`;
+    h+=`<div class="card">${f("nome","Nome do app")}${f("whats","WhatsApp central (5575...)")}${f("endereco","Endereço da praça")}${f("lat","Latitude (para Waze/Maps)")}${f("lng","Longitude")}${f("abre","Abre às (hora)")}${f("fecha","Fecha às (hora, 24 = meia-noite)")}${f("taxa","Taxa de entrega (R$)")}</div>
+    <div class="row wrap" style="margin-top:10px"><button class="s" onclick="exp()">Exportar backup</button><button class="s alt" onclick="imp()">Importar backup</button><button class="s alt" onclick="if(confirm('Apagar tudo e voltar ao padrão?')){try{localStorage.removeItem(K)}catch(e){}location.reload()}">Resetar</button></div>`;
+  }
+  return h;
+}
+function addItem(sid){const n=$("#in").value.trim(),p=parseFloat($("#ip").value.replace(",","."));if(!n||isNaN(p))return toast("Nome e preço");shopOf(sid).itens.push({id:sid+"-"+Date.now(),n,p,d:$("#id").value});save();render()}
+function delItem(sid,iid){const s=shopOf(sid);s.itens=s.itens.filter(i=>i.id!==iid);delete S.cart[iid];save();render()}
+function addCup(){const code=$("#cc").value.trim().toUpperCase(),v=parseFloat($("#cv").value.replace(",","."));if(!code||isNaN(v))return toast("Código e valor");S.coupons.push({code,tipo:$("#ct").value,valor:v,min:parseFloat($("#cm").value.replace(",","."))||0,soCliente:false});save();render()}
+function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="backup-rua-do-sabor.json";a.click()}
+function imp(){const i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=()=>{const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();location.reload()}catch(e){toast("Arquivo inválido")}};r.readAsText(i.files[0])};i.click()}
+
+function render(){
+  top();
+  $("#app").innerHTML=view==="home"?home():view==="shop"?shopView():view==="cart"?cartView():view==="map"?mapView():admin();
+}
+render();setInterval(top,60000);puxar();
+</script>
+</body>
+</html>
 
