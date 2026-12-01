@@ -1,1 +1,207 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  ClipboardList,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  TicketPercent,
+  Users,
+} from "lucide-react";
+
+import { ShopLogo } from "@/components/rua/shop-logo";
+import { mapsLink, wazeLink, whatsappLink } from "@/lib/rua/data";
+import { inviteFriends } from "@/lib/rua/share";
+import { useRua } from "@/lib/rua/store";
+
+export const Route = createFileRoute("/")({
+  component: HomePage,
+  head: () => ({
+    meta: [
+      { title: "Lanchonetes — Rua do Sabor" },
+      {
+        name: "description",
+        content:
+          "Ofertas, pedidos pelo WhatsApp e entrega com localização nas lanchonetes de Paulo Afonso (BA).",
+      },
+      { property: "og:title", content: "Lanchonetes — Rua do Sabor" },
+      {
+        property: "og:description",
+        content:
+          "Escolha suas lanchonetes, aproveite cupons e peça pelo WhatsApp em Paulo Afonso (BA).",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+  }),
+});
+
+const actionCls =
+  "flex min-h-20 items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-card transition-transform hover:-translate-y-0.5 hover:shadow-lift";
+
+function HomePage() {
+  const { state } = useRua();
+  const returning = state.orders.length > 0;
+
+  return (
+    <div>
+      <section aria-labelledby="quick-actions-title">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold tracking-[0.12em] text-primary uppercase">
+              A praça está na sua mão
+            </p>
+            <h2 id="quick-actions-title" className="mt-0.5 font-display text-2xl font-extrabold">
+              O que você precisa?
+            </h2>
+          </div>
+          <Link
+            to="/pedidos"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-input bg-card px-3 py-2 text-xs font-bold transition-colors hover:bg-secondary"
+          >
+            <ClipboardList className="size-4 text-primary" />
+            Meus pedidos
+          </Link>
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Link to="/ofertas" className={actionCls}>
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sun text-sun-foreground">
+              <TicketPercent className="size-5" />
+            </span>
+            <span>
+              <b className="block font-display text-sm">Ofertas</b>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                Cupons e promoções
+              </span>
+            </span>
+          </Link>
+
+          <a
+            href={whatsappLink(state.cfg.whats, "Olá! Quero fazer um pedido pela Rua do Sabor.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={actionCls}
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-leaf text-leaf-foreground">
+              <MessageCircle className="size-5" />
+            </span>
+            <span>
+              <b className="block font-display text-sm">WhatsApp</b>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                Falar e pedir agora
+              </span>
+            </span>
+          </a>
+
+          <a
+            href={mapsLink(state)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={actionCls}
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <MapPin className="size-5" />
+            </span>
+            <span>
+              <b className="block font-display text-sm">Google Maps</b>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                Localização da praça
+              </span>
+            </span>
+          </a>
+
+          <a
+            href={wazeLink(state)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={actionCls}
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-secondary-foreground">
+              <Navigation className="size-5" />
+            </span>
+            <span>
+              <b className="block font-display text-sm">Waze</b>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                Traçar rota até aqui
+              </span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <Link
+        to="/ofertas"
+        className="group mt-4 flex items-center justify-between gap-3 rounded-2xl border border-sun/70 bg-sun/25 p-4 shadow-card"
+      >
+        <div>
+          <span className="text-[11px] font-extrabold tracking-[0.12em] text-primary uppercase">
+            Promoção de boas-vindas
+          </span>
+          <p className="mt-0.5 font-display text-lg font-extrabold">10% OFF com BEMVINDO</p>
+          <p className="text-xs text-muted-foreground">Toque para ver esta e outras ofertas.</p>
+        </div>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5">
+          <ArrowRight className="size-5" />
+        </span>
+      </Link>
+
+      {returning && (
+        <div className="mt-3 rounded-2xl border border-border bg-card p-4 shadow-card">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-display text-sm font-bold">Bom te ver de volta! 👋</p>
+              <p className="text-xs text-muted-foreground">
+                Use o cupom <b className="text-foreground">VOLTEI10</b> no carrinho.
+              </p>
+            </div>
+            <button
+              onClick={() => void inviteFriends(state)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <Users className="size-3.5" />
+              Convidar
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-6 mb-3 flex items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-extrabold">Escolha a lanchonete</h2>
+          <p className="text-xs text-muted-foreground">
+            Monte o carrinho em várias e envie cada pedido para o WhatsApp da lanchonete.
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-secondary-foreground">
+          {state.shops.length} lojas
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {state.shops.map((shop) => (
+          <Link
+            key={shop.id}
+            to="/loja/$shopId"
+            params={{ shopId: shop.id }}
+            className="group rounded-2xl border border-border bg-card p-3 text-center shadow-card transition-transform hover:-translate-y-0.5 hover:shadow-lift"
+          >
+            <ShopLogo shop={shop} className="mx-auto size-20 text-xl" />
+            <b className="mt-2 block font-display text-[14px] leading-tight font-bold">
+              {shop.nome}
+            </b>
+            <span className="mt-0.5 block text-[11px] leading-tight text-muted-foreground">
+              {shop.cat}
+            </span>
+            <span className="mt-2 inline-block rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-secondary-foreground">
+              {shop.itens.length} itens
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
 
